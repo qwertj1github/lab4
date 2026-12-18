@@ -1,12 +1,33 @@
-# Мастерская — интерфейс
-Node.js 22, HTML/CSS/JavaScript, без внешних npm-зависимостей.
+# Запись на мастер-классы — сервер
 
-Сервер: `ghcr.io/OWNER/masterclass-backend:latest` (замените OWNER после публикации).
+Курсовая работа по DevOps. Сервер на FastAPI хранит мастер-классы и заявки в SQLite. API позволяет создавать и редактировать занятия, выбирать обложки, записывать участников и отменять заявки. Сервер проверяет дату, наличие мест и повторные записи по электронной почте.
+
+[Документация API](https://qwertj1github.github.io/cursv/) · [Интерфейс](https://qwertj1github.github.io/lab4/) · [Код интерфейса](https://github.com/qwertj1github/lab4)
+
+## Запуск опубликованного образа
+
 ```sh
-docker run --rm -p 8000:8000 -v masterclass-data:/data ghcr.io/OWNER/masterclass-backend:latest
+docker pull ghcr.io/qwertj1github/cursv:latest
+docker run --rm -p 127.0.0.1:8080:8000 -v masterclass-data:/data ghcr.io/qwertj1github/cursv:latest
 ```
-Откройте опубликованный сайт, введите `http://localhost:8000`. При запросе браузера разрешите доступ к локальной сети. Если браузер блокирует подключение из HTTPS Pages, используйте локальный интерфейс для диагностики и проверьте настройки браузера/HTTPS API перед защитой.
-Локальный интерфейс: `npm run build`, `npm run dev`, открыть http://localhost:5173.
-Проверки: `npm test`, `npm run lint` (синтаксическая проверка JS), `npm run build`.
-GitHub Pages: Settings → Pages → Source → GitHub Actions. Добавьте URL сайта в About.
-Учебная демонстрация: управление и список записей не защищены авторизацией. Используйте вымышленные данные.
+
+Укажите в интерфейсе адрес `http://127.0.0.1:8080`. [Проверка сервера](http://127.0.0.1:8080/health) · [Интерактивный Swagger](http://127.0.0.1:8080/docs). Данные остаются в томе masterclass-data. При первом запуске каталог пуст.
+
+## Сборка из исходников
+
+```sh
+docker build -t cursv-local .
+docker run --rm -p 127.0.0.1:8080:8000 -v masterclass-data:/data cursv-local
+```
+
+## Разработка и тесты (Python 3.12)
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m uvicorn app:app --port 8080
+```
+
+При создании Pull Request запускается pytest. После изменений в main GitHub Actions проверяет код, публикует образ в GHCR и обновляет документацию OpenAPI на GitHub Pages.
+
+Учебный проект без авторизации. Используйте вымышленные данные и запускайте сервер локально.
